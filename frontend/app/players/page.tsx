@@ -177,22 +177,6 @@ export default function PlayersPage() {
                         </div>
 
                         <div className="bg-[#1A1F2B] border border-[#2A3040] rounded-lg p-6">
-                            <h3 className="text-xs text-[#8B93A6] uppercase tracking-wide mb-3">Game quality</h3>
-                            <div className="grid grid-cols-2 gap-4 text-center">
-                                <div>
-                                    <div className="text-xs text-[#5FA777]">Exceptional</div>
-                                    <div className="text-lg font-semibold mt-0.5">{playerStats.exceptionalGames}</div>
-                                    <div className="text-xs text-[#8B93A6]">of {playerStats.gamesPlayed}</div>
-                                </div>
-                                <div>
-                                    <div className="text-xs text-[#C4554D]">Poor</div>
-                                    <div className="text-lg font-semibold mt-0.5">{playerStats.poorGames}</div>
-                                    <div className="text-xs text-[#8B93A6]">of {playerStats.gamesPlayed}</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="bg-[#1A1F2B] border border-[#2A3040] rounded-lg p-6">
                             <h3 className="text-xs text-[#8B93A6] uppercase tracking-wide mb-3">P+R+A</h3>
                             <div className="text-center">
                                 <div className="text-lg font-semibold">{playerStats.praMean.toFixed(1)} avg</div>

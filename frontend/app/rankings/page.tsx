@@ -49,7 +49,6 @@ export default function RankingsPage() {
             .finally(() => { if (!cancelled) setLoading(false) })
         return () => { cancelled = true }
     }, [season])
-    console.log(ratings.find((r) => r.team === 'BOS'))
     return (
         <div className="max-w-6xl min-[1700px]:max-w-[1500px] mx-auto px-6 py-8 space-y-6">
             <h1 className="text-2xl font-semibold">Rankings</h1>

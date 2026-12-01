@@ -1,6 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { StatCard } from '@/components/StatCard';
-import { getStandings, seasonForDate } from '@/lib/teamStats';
+import { getStandings, seasonForDate, seasonDateRange} from '@/lib/teamStats';
 import Standings from '@/components/Standings';
 import { getTravelContext } from '@/lib/travelContext';
 import TravelLine from '@/components/TravelLine';
@@ -36,16 +36,35 @@ async function getTodaysPredictions(): Promise<Prediction[]> {
   return data ?? []
 }
 
-async function getModelStats() {
-  const { data } = await supabase
-    .from('predictions')
-    .select('home_win_prob, actual_home_win')
-    .not("actual_home_win", "is", null)
+async function getModelStats(date: string) {
+  const { start, end } = seasonDateRange(seasonForDate(new Date(date)))
 
-  if (!data || data.length === 0) return { accuracy: null, total: 0 }
+  // Head-only count queries return a number, not rows
+  const graded = () =>
+    supabase
+      .from('predictions')
+      .select('*', { count: 'exact', head: true })
+      .not('actual_home_win', 'is', null)
+      .gte('game_date', start)
+      .lte('game_date', end)
 
-  const correct = data.filter((p) => (p.home_win_prob >= 0.5 ? 1 : 0) === p.actual_home_win).length
-  return { accuracy: (correct / data.length) * 100, total: data.length }
+  const [total, homeHits, awayHits] = await Promise.all([
+    graded(),
+    graded().gte('home_win_prob', 0.5).eq('actual_home_win', 1), // picked home, home won
+    graded().lt('home_win_prob', 0.5).eq('actual_home_win', 0),  // picked away, away won
+  ])
+
+  const error = total.error ?? homeHits.error ?? awayHits.error
+  if (error) {
+    console.error('getModelStats', error.message)
+    return { accuracy: null, total: 0 }
+  }
+
+  const n = total.count ?? 0
+  if (n === 0) return { accuracy: null, total: 0 }
+
+  const correct = (homeHits.count ?? 0) + (awayHits.count ?? 0)
+  return { accuracy: (correct / n) * 100, total: n }
 }
 
 async function loadStandings(date: string) {
@@ -61,7 +80,8 @@ async function loadStandings(date: string) {
 // Landing page, shows predictions, track record and the schedule for the day.
 export default async function Home() {
   const date = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' })
-  const [predictions, stats, standings] = await Promise.all([getTodaysPredictions(), getModelStats(), loadStandings(date)])
+  // TODO: limited by 1000 max retrievals. Want to fix by getting prediction stats for the current season
+  const [predictions, stats, standings] = await Promise.all([getTodaysPredictions(), getModelStats(date), loadStandings(date)])
   const travel = await getTravelContext(date, predictions)
   return (
     <div>
