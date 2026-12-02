@@ -19,6 +19,7 @@ type PlayerRow = {
     fta: number | null
     plus_minus: number | null
 }
+type NumKey = Exclude<keyof PlayerRow, 'player_id' | 'player_name' | 'team' | 'position' | 'comment'>
 
 function TeamTable({ team, players }: { team: string; players: PlayerRow[] }) {
     const sorted = [...players].sort((a, b) => {
@@ -28,9 +29,18 @@ function TeamTable({ team, players }: { team: string; players: PlayerRow[] }) {
         return (b.pts ?? 0) - (a.pts ?? 0)
     })
 
-    const active = sorted.filter((p) => p.min !== 0)
-    const inactive = sorted.filter((p) => p.min === 0)
+    const active = sorted.filter((p) => p.min !== null)
+    const inactive = sorted.filter((p) => p.min === null)
 
+    const sum = (key: NumKey) => active.reduce((total, p) => total + (p[key] ?? 0), 0)
+    const pct = (made: number, att: number) => (att ? `${((made / att) * 100).toFixed(1)}%` : '-')
+
+    const t = {
+        pts: sum('pts'), reb: sum('reb'), ast: sum('ast'),
+        stl: sum('stl'), blk: sum('blk'), tov: sum('tov'),
+        fgm: sum('fgm'), fga: sum('fga'), fg3m: sum('fg3m'), fg3a: sum('fg3a'),
+        ftm: sum('ftm'), fta: sum('fta'),
+    }
     return (
         <div className="bg-[#1A1F2B] border border-[#2A3040] rounded-lg p-4">
             <h2 className="text-base font-medium mb-3">{team}</h2>
@@ -88,6 +98,31 @@ function TeamTable({ team, players }: { team: string; players: PlayerRow[] }) {
                         </tr>
                     ))}
                 </tbody>
+                {active.length > 0 && (
+                    <tfoot>
+                        <tr className="border-t border-[#2A3040] font-medium">
+                            <td className="py-2 pr-3">Totals</td>
+                            <td className="px-2">{t.min}</td>
+                            <td className="px-2">{t.pts}</td>
+                            <td className="px-2">{t.reb}</td>
+                            <td className="px-2">{t.ast}</td>
+                            <td className="px-2">{t.stl}</td>
+                            <td className="px-2">{t.blk}</td>
+                            <td className="px-2">{t.tov}</td>
+                            <td className="px-2">{t.fgm}-{t.fga}</td>
+                            <td className="px-2">{t.fg3m}-{t.fg3a}</td>
+                            <td className="px-2">{t.ftm}-{t.fta}</td>
+                            <td className="px-2"></td>
+                        </tr>
+                        <tr className="text-xs text-[#8B93A6]">
+                            <td colSpan={8} className="pb-1">Shooting</td>
+                            <td className="px-2 pb-1">{pct(t.fgm, t.fga)}</td>
+                            <td className="px-2 pb-1">{pct(t.fg3m, t.fg3a)}</td>
+                            <td className="px-2 pb-1">{pct(t.ftm, t.fta)}</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                )}
             </table>
 
             {inactive.length > 0 && (
