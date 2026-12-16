@@ -8,6 +8,16 @@ import StatLeaders from "@/components/StatLeaders"
 
 const one = (v: number) => v.toFixed(1)
 const pct = (v: number) => `${(v * 100).toFixed(1)}%`
+
+const DEFINITIONS = [
+    { term: 'ORtg', text: 'Offensive rating: points scored per 100 possessions.' },
+    { term: 'DRtg', text: 'Defensive rating: points allowed per 100 possessions. Lower is better.' },
+    { term: 'PPG / Opp PPG', text: 'Points scored / allowed per game.' },
+    { term: 'eFG% / Opp eFG%', text: 'Effective field goal %: (FGM + 0.5 × 3PM) / FGA, giving extra credit for threes.' },
+    { term: 'TOV% / Forced TOV%', text: 'Share of possessions ending in a turnover, by the team / by its opponents.' },
+    { term: 'Possessions', text: 'Estimated as FGA + 0.44 × FTA − OREB + TOV. Ratings are not adjusted for schedule strength.' },
+]
+
 const OFFENSE: RankColumn[] = [
     { id: 'ortg', label: 'ORtg', value: (r) => r.ortg, format: one, better: 'high' },
     { id: 'ppg', label: 'PPG', value: (r) => r.perGame.pts, format: one, better: 'high' },
@@ -50,7 +60,7 @@ export default function RankingsPage() {
         return () => { cancelled = true }
     }, [season])
     return (
-        <div className="max-w-6xl min-[1700px]:max-w-[1500px] mx-auto px-6 py-8 space-y-6">
+        <div className="w-full max-w-[1900px] mx-auto px-4 py-8 space-y-6">
             <h1 className="text-2xl font-semibold">Rankings</h1>
 
             <select
@@ -70,7 +80,7 @@ export default function RankingsPage() {
             )}
 
             {!loading && ratings.length > 0 && (
-                <div className="grid gap-6 xl:grid-cols-2 items-start">
+                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4 items-start [&>*]:min-w-0">
                     <RankingTable
                         title="Offense"
                         subtitle="Points scored per 100 possessions. Click a column to re-rank."
@@ -87,6 +97,17 @@ export default function RankingsPage() {
                     <StatLeaders title="Opponent stat leaders" side="opp" rows={ratings} defaultStat="ast" />
                 </div>
             )}
+            <section className="bg-[#1A1F2B] border border-[#2A3040] rounded-lg p-4">
+                <h2 className="text-lg font-semibold mb-3">Definitions</h2>
+                <dl className="grid gap-x-8 gap-y-3 md:grid-cols-2 xl:grid-cols-3 text-sm">
+                    {DEFINITIONS.map((d) => (
+                        <div key={d.term}>
+                            <dt className="font-medium">{d.term}</dt>
+                            <dd className="text-[#8B93A6]">{d.text}</dd>
+                        </div>
+                    ))}
+                </dl>
+            </section>
         </div>
     )
 }
