@@ -11,7 +11,7 @@ const STATS = [
 export const STAT_COLS: string[] = [...STATS]
 export const POS_STAT_KEYS = STATS
 export type PosStatKey = (typeof STATS)[number]
-
+export type TeamSummary = NonNullable<ReturnType<typeof summarizeLog>>
 // All nba team abbreviations, to be updated when expansion occurs
 export const NBA_TEAMS = [
     'ATL', 'BOS', 'BKN', 'CHA', 'CHI', 'CLE', 'DAL', 'DEN', 'DET', 'GSW',
@@ -399,7 +399,7 @@ export async function getAvailableSeasons(team?: string): Promise<string[]> {
         return (team ? q.or(teamFilter(team)) : q)
             .order('game_date', { ascending }).limit(1)
     }
-    
+
     const [first, last] = await Promise.all([edge(true), edge(false)])
     const firstDate = first.data?.[0]?.game_date
     const lastDate = last.data?.[0]?.game_date
@@ -429,6 +429,25 @@ export async function getHeadToHead(teamA: string, teamB: string, season: string
     }
     return data ?? []
 }
+
+export async function getTeamSplits(team: string, season: string) {
+    const log = buildGameLog(team, await fetchTeamGames(team, season))
+    const full = summarizeLog(team, log)
+    if (!full) return null
+
+    return {
+        season: full,
+        last10: summarizeLog(team, log.slice(-10))!,
+        last5: summarizeLog(team, log.slice(-5))!,
+        recent: log.slice(-5).map((r) => ({
+            date: r.game_date,
+            win: Boolean(r.win),
+            margin: (r.pts ?? 0) - (r.opp_pts ?? 0),
+        })),
+    }
+}
+
+export type TeamSplits = NonNullable<Awaited<ReturnType<typeof getTeamSplits>>>
 
 export async function getHeadToHeadPlayerStats(teamA: string, teamB: string, season: string) {
     const games = await getHeadToHead(teamA, teamB, season)

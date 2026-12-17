@@ -102,6 +102,7 @@ function TeamTable({ team, players }: { team: string; players: PlayerRow[] }) {
                     <tfoot>
                         <tr className="border-t border-[#2A3040] font-medium">
                             <td className="py-2 pr-3">Totals</td>
+                            <td className="px-2"></td> {/* MIN */}
                             <td className="px-2">{t.pts}</td>
                             <td className="px-2">{t.reb}</td>
                             <td className="px-2">{t.ast}</td>
@@ -111,6 +112,7 @@ function TeamTable({ team, players }: { team: string; players: PlayerRow[] }) {
                             <td className="px-2">{t.fgm}-{t.fga}</td>
                             <td className="px-2">{t.fg3m}-{t.fg3a}</td>
                             <td className="px-2">{t.ftm}-{t.fta}</td>
+                            
                             <td className="px-2"></td>
                         </tr>
                         <tr className="text-xs text-[#8B93A6]">

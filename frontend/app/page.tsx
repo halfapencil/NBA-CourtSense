@@ -1,10 +1,11 @@
 import { supabase } from '@/lib/supabase';
 import { StatCard } from '@/components/StatCard';
-import { getStandings, seasonForDate, seasonDateRange} from '@/lib/teamStats';
+import { getStandings, seasonForDate, seasonDateRange } from '@/lib/teamStats';
 import Standings from '@/components/Standings';
 import { getTravelContext } from '@/lib/travelContext';
 import TravelLine from '@/components/TravelLine';
 import type { TeamTravel } from '@/lib/travelContext';
+import Link from 'next/link'
 
 export const dynamic = 'force-dynamic'
 
@@ -128,17 +129,11 @@ function GameCard({ game, homeTravel, awayTravel }: {
   const home_pct = Math.round(game.home_win_prob * 100)
   const away_pct = 100 - home_pct
 
-  const homeFavoured = game.implied_spread > 0
-  const spreadLabel = homeFavoured
-    ? `${game.home_team} - ${Math.abs(game.implied_spread)}`
-    : `${game.away_team} - ${Math.abs(game.implied_spread)}`
-
-  const modelSpreadLabel = homeFavoured
-    ? `${game.home_team} - ${Math.abs(game.model_spread)}`
-    : `${game.away_team} - ${Math.abs(game.model_spread)}`
-
   return (
-    <div className='bg-[#1A1F2B] border border-[#2A3040] rounded-lg px-5 py-4 flex items-center justify-between'>
+    <Link
+      href={{ pathname: '/head-to-head', query: { away: game.away_team, home: game.home_team } }}
+      className='bg-[#1A1F2B] border border-[#2A3040] rounded-lg px-5 py-4 flex items-center justify-between transition-colors hover:border-[#8B93A6] focus-visible:outline-2 focus-visible:outline-[#8B93A6]'
+    >
       <div className='flex-1'>
         <TeamLine team={game.away_team} pct={away_pct} />
         <TravelLine travel={awayTravel} />
@@ -148,11 +143,7 @@ function GameCard({ game, homeTravel, awayTravel }: {
         <TeamLine team={game.home_team} pct={home_pct} />
         <TravelLine travel={homeTravel} />
       </div>
-      <div className='flex flex-col gap-1'>
-        <span className='text-sm text-[#8B93A6]'> Implicit spread:  {spreadLabel}</span>
-        <span className='text-sm text-[#8B93A6]'> Model spread:  {modelSpreadLabel}</span>
-      </div>
-    </div>
+    </Link>
   )
 }
 function TeamLine({

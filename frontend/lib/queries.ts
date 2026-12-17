@@ -70,6 +70,7 @@ export function getGamePredictions(home: string, away: string, date: string) {
 
 // Given gameId, returns the box score, highest scorers first
 export async function getPlayerBoxScore(gameId: string) {
+    console.log(gameId)
     const { data, error } = await supabase
         .from('player_games')
         .select("*")

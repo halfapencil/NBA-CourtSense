@@ -161,3 +161,28 @@ def write_players(player_df: pd.DataFrame):
         conn.execute(text("DROP TABLE players_staging"))
 
     print(f"Wrote {len(df)} players to database")
+
+def write_injuries(injuries_df: pd.DataFrame):
+    # A failed or empty fetch shouldn't wipe the current report
+    if injuries_df is None or injuries_df.empty:
+        print("No injury data, keeping the existing report")
+        return
+
+    df = injuries_df.rename(columns={
+        "Game Date": "game_date",
+        "Game Time": "game_time",
+        "Matchup": "matchup",
+        "Team": "team",
+        "Player Name": "player_name",
+        "Current Status": "current_status",
+        "Reason": "reason",
+    })
+
+    # Drops "NOT YET SUBMITTED" rows, which have no player
+    df = df.dropna(subset=["player_name"])
+
+    engine = get_engine()
+    with engine.begin() as conn:  # commits on success, rolls back on error
+        conn.execute(text("TRUNCATE TABLE injuries RESTART IDENTITY"))
+        df.to_sql("injuries", conn, if_exists="append", index=False)
+    print("Completed")
