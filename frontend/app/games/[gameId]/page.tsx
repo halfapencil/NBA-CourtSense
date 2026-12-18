@@ -18,7 +18,6 @@ export default async function GamePage({
   const game = await getGame(parsed)
   if (!game) notFound()
   const players = await getPlayerBoxScore(game.game_id)
-  console.log(players, "players")
   const predictions = await getGamePredictions(parsed.home, parsed.away, parsed.date)
   if (!predictions) notFound()
   return (

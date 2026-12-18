@@ -48,12 +48,12 @@ export default function TeamComparison({ away, home }: { away: TeamSplits; home:
                 return (
                     <div key={label} className="mb-3">
                         <div className="mb-1 flex items-center justify-between text-sm tabular-nums">
-                            <span className={`rounded-md px-2 py-0.5 ${x > y ? "bg-blue-500 text-base font-extrabold text-slate-950" : "text-slate-500"
+                            <span className={`rounded-md px-2 py-0.5 ${x > y ? "bg-blue-500 text-base font-extrabold text-slate-950" : "text-white"
                                 }`}>
                                 {x.toFixed(1)}{suffix}
                             </span>
                             <span className="text-slate-400">{label}</span>
-                            <span className={`rounded-md px-2 py-0.5 ${y > x ? "bg-orange-400 text-base font-extrabold text-slate-950" : "text-slate-500"
+                            <span className={`rounded-md px-2 py-0.5 ${y > x ? "bg-orange-400 text-base font-extrabold text-slate-950" : "text-white"
                                 }`}>
                                 {y.toFixed(1)}{suffix}
                             </span>

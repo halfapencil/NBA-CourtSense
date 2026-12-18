@@ -24,13 +24,12 @@ function Sidebar() {
     { href: '/', label: 'Overview' },
     { href: '/games', label: 'Games' },
     { href: '/teams', label: 'Teams' },
-    { href: '/teams/head-to-head', label: 'Head To Head' },
     { href: '/players', label: 'Players' },
     { href: '/rankings', label: 'Team Rankings' }
   ]
 
   return (
-    <aside className="w-56 shrink-0 border-r border-[#2A3040] px-5 py-8">
+    <aside className="w-45 shrink-0 border-r border-[#2A3040] px-5 py-8">
       <div className="text-lg font-semibold mb-10">
         Court<span className="text-[#87CEEB]">Sense</span>
       </div>

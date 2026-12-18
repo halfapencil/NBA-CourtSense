@@ -44,87 +44,89 @@ function TeamTable({ team, players }: { team: string; players: PlayerRow[] }) {
     return (
         <div className="bg-[#1A1F2B] border border-[#2A3040] rounded-lg p-4">
             <h2 className="text-base font-medium mb-3">{team}</h2>
-            <table className="w-full text-sm border-collapse table-fixed">
-                <colgroup>
-                    <col className="w-auto" />
-                    <col className="w-14" />
-                    <col className="w-12" />
-                    <col className="w-12" />
-                    <col className="w-12" />
-                    <col className="w-12" />
-                    <col className="w-12" />
-                    <col className="w-12" />
-                    <col className="w-16" />
-                    <col className="w-16" />
-                    <col className="w-16" />
-                    <col className="w-12" />
-                </colgroup>
-                <thead>
-                    <tr className="text-[#8B93A6] text-left border-b border-[#2A3040]">
-                        <th className="py-2 pr-3 font-medium">Player</th>
-                        <th className="px-2 font-medium">MIN</th>
-                        <th className="px-2 font-medium">PTS</th>
-                        <th className="px-2 font-medium">REB</th>
-                        <th className="px-2 font-medium">AST</th>
-                        <th className="px-2 font-medium">STL</th>
-                        <th className="px-2 font-medium">BLK</th>
-                        <th className="px-2 font-medium">TOV</th>
-                        <th className="px-2 font-medium">FG</th>
-                        <th className="px-2 font-medium">3PT</th>
-                        <th className="px-2 font-medium">FT</th>
-                        <th className="px-2 font-medium">+/-</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {active.map((p) => (
-                        <tr key={p.player_id} className="border-b border-[#2A3040]/50 hover:bg-[#22283A] transition-colors">
-                            <td className="py-1.5 pr-3">
-                                {p.player_name}
-                                {p.position && <span className="text-[#8B93A6] text-xs ml-1">{p.position}</span>}
-                            </td>
-                            <td className="px-2">{p.min?.toFixed(1)}</td>
-                            <td className="px-2">{p.pts}</td>
-                            <td className="px-2">{p.reb}</td>
-                            <td className="px-2">{p.ast}</td>
-                            <td className="px-2">{p.stl}</td>
-                            <td className="px-2">{p.blk}</td>
-                            <td className="px-2">{p.tov}</td>
-                            <td className="px-2">{p.fgm}-{p.fga}</td>
-                            <td className="px-2">{p.fg3m}-{p.fg3a}</td>
-                            <td className="px-2">{p.ftm}-{p.fta}</td>
-                            <td className={`px-2 ${(p.plus_minus ?? 0) >= 0 ? 'text-[#5FA777]' : 'text-[#C4554D]'}`}>
-                                {p.plus_minus !== null && p.plus_minus >= 0 ? `+${p.plus_minus}` : p.plus_minus}
-                            </td>
+            <div className="overflow-x-auto">
+                <table className="w-full min-w-[42em] border-collapse table-fixed whitespace-nowrap
+                    text-sm xl:text-[13px] min-[1600px]:text-sm min-[1920px]:text-base min-[2400px]:text-lg">
+                    <colgroup>
+                        <col className="w-auto" />      {/* Player */}
+                        <col className="w-[3em]" />     {/* MIN */}
+                        <col className="w-[2.5em]" />   {/* PTS */}
+                        <col className="w-[2.5em]" />   {/* REB */}
+                        <col className="w-[2.5em]" />   {/* AST */}
+                        <col className="w-[2.5em]" />   {/* STL */}
+                        <col className="w-[2.5em]" />   {/* BLK */}
+                        <col className="w-[2.5em]" />   {/* TOV */}
+                        <col className="w-[3.75em]" />  {/* FG */}
+                        <col className="w-[3.75em]" />  {/* 3PT */}
+                        <col className="w-[3.75em]" />  {/* FT */}
+                        <col className="w-[3em]" />     {/* +/- */}
+                    </colgroup>
+                    <thead>
+                        <tr className="text-[#8B93A6] text-left border-b border-[#2A3040]">
+                            <th className="py-2 pr-3 font-medium">Player</th>
+                            <th className="px-[0.35em] font-medium">MIN</th>
+                            <th className="px-[0.35em] font-medium">PTS</th>
+                            <th className="px-[0.35em] font-medium">REB</th>
+                            <th className="px-[0.35em] font-medium">AST</th>
+                            <th className="px-[0.35em] font-medium">STL</th>
+                            <th className="px-[0.35em] font-medium">BLK</th>
+                            <th className="px-[0.35em] font-medium">TOV</th>
+                            <th className="px-[0.35em] font-medium">FG</th>
+                            <th className="px-[0.35em] font-medium">3PT</th>
+                            <th className="px-[0.35em] font-medium">FT</th>
+                            <th className="px-[0.35em] font-medium">+/-</th>
                         </tr>
-                    ))}
-                </tbody>
-                {active.length > 0 && (
-                    <tfoot>
-                        <tr className="border-t border-[#2A3040] font-medium">
-                            <td className="py-2 pr-3">Totals</td>
-                            <td className="px-2"></td> {/* MIN */}
-                            <td className="px-2">{t.pts}</td>
-                            <td className="px-2">{t.reb}</td>
-                            <td className="px-2">{t.ast}</td>
-                            <td className="px-2">{t.stl}</td>
-                            <td className="px-2">{t.blk}</td>
-                            <td className="px-2">{t.tov}</td>
-                            <td className="px-2">{t.fgm}-{t.fga}</td>
-                            <td className="px-2">{t.fg3m}-{t.fg3a}</td>
-                            <td className="px-2">{t.ftm}-{t.fta}</td>
-                            
-                            <td className="px-2"></td>
-                        </tr>
-                        <tr className="text-xs text-[#8B93A6]">
-                            <td colSpan={8} className="pb-1">Shooting</td>
-                            <td className="px-2 pb-1">{pct(t.fgm, t.fga)}</td>
-                            <td className="px-2 pb-1">{pct(t.fg3m, t.fg3a)}</td>
-                            <td className="px-2 pb-1">{pct(t.ftm, t.fta)}</td>
-                            <td></td>
-                        </tr>
-                    </tfoot>
-                )}
-            </table>
+                    </thead>
+                    <tbody>
+                        {active.map((p) => (
+                            <tr key={p.player_id} className="border-b border-[#2A3040]/50 hover:bg-[#22283A] transition-colors">
+                                <td className="py-1.5 pr-3">
+                                    {p.player_name}
+                                    {p.position && <span className="text-[#8B93A6] text-xs ml-1">{p.position}</span>}
+                                </td>
+                                <td className="px-[0.35em]">{p.min?.toFixed(1)}</td>
+                                <td className="px-[0.35em]">{p.pts}</td>
+                                <td className="px-[0.35em]">{p.reb}</td>
+                                <td className="px-[0.35em]">{p.ast}</td>
+                                <td className="px-[0.35em]">{p.stl}</td>
+                                <td className="px-[0.35em]">{p.blk}</td>
+                                <td className="px-[0.35em]">{p.tov}</td>
+                                <td className="px-[0.35em]">{p.fgm}-{p.fga}</td>
+                                <td className="px-[0.35em]">{p.fg3m}-{p.fg3a}</td>
+                                <td className="px-[0.35em]">{p.ftm}-{p.fta}</td>
+                                <td className={`px-[0.35em] ${(p.plus_minus ?? 0) >= 0 ? 'text-[#5FA777]' : 'text-[#C4554D]'}`}>
+                                    {p.plus_minus !== null && p.plus_minus >= 0 ? `+${p.plus_minus}` : p.plus_minus}
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                    {active.length > 0 && (
+                        <tfoot>
+                            <tr className="border-t border-[#2A3040] font-medium">
+                                <td className="py-2 pr-3">Totals</td>
+                                <td className="px-[0.35em]"></td>
+                                <td className="px-[0.35em]">{t.pts}</td>
+                                <td className="px-[0.35em]">{t.reb}</td>
+                                <td className="px-[0.35em]">{t.ast}</td>
+                                <td className="px-[0.35em]">{t.stl}</td>
+                                <td className="px-[0.35em]">{t.blk}</td>
+                                <td className="px-[0.35em]">{t.tov}</td>
+                                <td className="px-[0.35em]">{t.fgm}-{t.fga}</td>
+                                <td className="px-[0.35em]">{t.fg3m}-{t.fg3a}</td>
+                                <td className="px-[0.35em]">{t.ftm}-{t.fta}</td>
+                                <td className="px-[0.35em]"></td>
+                            </tr>
+                            <tr className="text-xs text-[#8B93A6]">
+                                <td colSpan={8} className="pb-1">Shooting</td>
+                                <td className="px-[0.35em] pb-1">{pct(t.fgm, t.fga)}</td>
+                                <td className="px-[0.35em] pb-1">{pct(t.fg3m, t.fg3a)}</td>
+                                <td className="px-[0.35em] pb-1">{pct(t.ftm, t.fta)}</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    )}
+                </table>
+            </div>
 
             {inactive.length > 0 && (
                 <div className="mt-3 pt-3 border-t border-[#2A3040] text-xs text-[#8B93A6] space-y-1">
@@ -151,7 +153,7 @@ export default function BoxScore({
     const homePlayers = players.filter((p) => p.team === homeTeam)
     const awayPlayers = players.filter((p) => p.team === awayTeam)
     return (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
             <TeamTable team={awayTeam} players={awayPlayers} />
             <TeamTable team={homeTeam} players={homePlayers} />
         </div>
