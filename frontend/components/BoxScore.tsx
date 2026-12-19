@@ -48,18 +48,18 @@ function TeamTable({ team, players }: { team: string; players: PlayerRow[] }) {
                 <table className="w-full min-w-[42em] border-collapse table-fixed whitespace-nowrap
                     text-sm xl:text-[13px] min-[1600px]:text-sm min-[1920px]:text-base min-[2400px]:text-lg">
                     <colgroup>
-                        <col className="w-auto" />      {/* Player */}
-                        <col className="w-[3em]" />     {/* MIN */}
-                        <col className="w-[2.5em]" />   {/* PTS */}
-                        <col className="w-[2.5em]" />   {/* REB */}
-                        <col className="w-[2.5em]" />   {/* AST */}
-                        <col className="w-[2.5em]" />   {/* STL */}
-                        <col className="w-[2.5em]" />   {/* BLK */}
-                        <col className="w-[2.5em]" />   {/* TOV */}
-                        <col className="w-[3.75em]" />  {/* FG */}
-                        <col className="w-[3.75em]" />  {/* 3PT */}
-                        <col className="w-[3.75em]" />  {/* FT */}
-                        <col className="w-[3em]" />     {/* +/- */}
+                        <col className="w-auto" />
+                        <col className="w-[3em]" />
+                        <col className="w-[2.5em]" />
+                        <col className="w-[2.5em]" />
+                        <col className="w-[2.5em]" />
+                        <col className="w-[2.5em]" />
+                        <col className="w-[2.5em]" />
+                        <col className="w-[2.5em]" />
+                        <col className="w-[3.75em]" />
+                        <col className="w-[3.75em]" />
+                        <col className="w-[3.75em]" />
+                        <col className="w-[3em]" />
                     </colgroup>
                     <thead>
                         <tr className="text-[#8B93A6] text-left border-b border-[#2A3040]">

@@ -19,25 +19,57 @@ function shiftDate(date: string, deltaDays: number): string {
 
 // Returns completed predictions grouped by date, newest first, for `days`
 // calendar days ending on (and including) startDate.
-export async function getRecentGamesByDate(startDate: string, days = 5) {
-    const { data, error } = await supabase
+export async function getRecentGamesByDate(startDate: string, gameDays = 5) {
+    const to = shiftDate(startDate, 0)
+    const windowStart = shiftDate(startDate, -(gameDays * 3)) // wide window so empty days get skipped
+
+    const predRes = await supabase
         .from('predictions')
         .select('game_date, home_team, away_team, home_win_prob, actual_home_win')
         .not('actual_home_win', 'is', null)
-        .lte('game_date', shiftDate(startDate, 0))
-        .gte('game_date', shiftDate(startDate, -(days - 1)))
+        .lte('game_date', to)
+        .gte('game_date', windowStart)
         .order('game_date', { ascending: false })
 
-    if (error) {
-        console.error("Error getting completed games", error)
+    if (predRes.error) {
+        console.error("Error getting completed games", predRes.error)
         return []
     }
 
-    // Rows arrive newest first and a Map keeps insertion order, so no re-sort is needed
+    // Keep only the most recent N dates that have games
+    const dates: string[] = []
+    for (const g of predRes.data ?? []) {
+        if (!dates.includes(g.game_date)) dates.push(g.game_date)
+        if (dates.length === gameDays) break
+    }
+    if (dates.length === 0) return []
+    const oldest = dates[dates.length - 1]
+
+    const scoreRes = await supabase
+        .from('games')
+        .select('game_date, home_team, away_team, home_pts, away_pts')
+        .lte('game_date', to)
+        .gte('game_date', oldest)
+
+    if (scoreRes.error) {
+        console.error("Error getting game scores", scoreRes.error)
+    }
+
+    const scores = new Map<string, { home_pts: number | null; away_pts: number | null }>()
+    for (const g of scoreRes.data ?? []) {
+        scores.set(`${g.game_date}-${g.away_team}-${g.home_team}`, {
+            home_pts: g.home_pts,
+            away_pts: g.away_pts,
+        })
+    }
+
     const byDate = new Map<string, CompletedGames[]>()
-    for (const game of data ?? []) {
+    for (const game of predRes.data ?? []) {
+        if (!dates.includes(game.game_date)) continue
+        const s = scores.get(`${game.game_date}-${game.away_team}-${game.home_team}`)
+        const row = { ...game, home_pts: s?.home_pts ?? null, away_pts: s?.away_pts ?? null }
         if (!byDate.has(game.game_date)) byDate.set(game.game_date, [])
-        byDate.get(game.game_date)!.push(game)
+        byDate.get(game.game_date)!.push(row)
     }
     return Array.from(byDate.entries())
 }

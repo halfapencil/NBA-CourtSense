@@ -18,7 +18,7 @@ export default async function GamesHistory({
             {columns.length === 0 ? (
                 <p className="text-[#8B93A6]"> No games completed.</p>
             ) : (
-                <div className="space-y-2">
+                <div className="grid grid-flow-col auto-cols-[minmax(9rem,1fr)] gap-8 overflow-x-auto items-start">
                     {columns.map(([date, games]) => (
                         <DateColumn key={date} date={date} games={games} />
                     ))}
@@ -33,37 +33,37 @@ function getDefaultStartDate(): string {
     d.setDate(d.getDate())
     return d.toISOString().split('T')[0]
 }
-
 function GameCell({ game }: { game: any }) {
-    const predictedHomeWin = game.home_win_prob >= 0.5
-    const wasCorrect = (predictedHomeWin ? 1 : 0) === game.actual_home_win
-    const winner = game.actual_home_win === 1 ? game.home_team : game.away_team
-    const loser = game.actual_home_win === 1 ? game.away_team : game.home_team
+    const homeWon = game.actual_home_win === 1
+
+    const winnerCls = "text-[#7BD389] font-semibold"
+    const loserCls = "text-[#8B93A6]"
 
     return (
         <Link
             href={`/games/${game.game_date}-${game.away_team}-${game.home_team}`}
-            className="block bg-[#1A1F2B] border border-[#2A3040] rounded-lg px-3 py-2 hover:border-[#3D5A80] transition-colors">
-            <div className="flex items-center gap-4">
-                <span className="font-medium">
-                    {winner} <span className="text-[#8B93A6]"> wins vs </span> {loser}
-                </span>
+            className="block whitespace-nowrap text-center bg-[#1A1F2B] border border-[#2A3040] rounded-lg px-3 py-2 hover:border-[#3D5A80] transition-colors"
+        >
+            <div>
+                <span className={homeWon ? loserCls : winnerCls}>{game.away_team}</span>
+                <span className="text-[#8B93A6] mx-1.5">@</span>
+                <span className={homeWon ? winnerCls : loserCls}>{game.home_team}</span>
             </div>
-            <span className={`text-sm font-medium ${wasCorrect ? 'text-[#5FA777]' : 'text-[#C4554D]'}`}>
-                {wasCorrect ? '✓ Correct' : '✗ Missed'}
-
-            </span>
+            <div className="text-sm text-[#8B93A6] tabular-nums">
+                {game.away_pts != null && game.home_pts != null
+                    ? `${game.away_pts} - ${game.home_pts}`
+                    : '—'}
+            </div>
         </Link>
     )
 }
-
-function DateColumn({ date, games }: { date: string, games: any[] }) {
+function DateColumn({ date, games }: { date: string; games: any[] }) {
     return (
-        <div>
+        <div className="min-w-0">
             <div className="text-sm font-medium text-[#8B93A6] mb-3 pb-2 border-b border-[#2A3040]">
                 {date}
             </div>
-            <div className="flex gap-2 overflow-x-auto">
+            <div className="flex flex-col gap-2">
                 {games.map((game) => (
                     <GameCell key={`${game.home_team}-${game.away_team}`} game={game} />
                 ))}
@@ -71,4 +71,3 @@ function DateColumn({ date, games }: { date: string, games: any[] }) {
         </div>
     )
 }
-
