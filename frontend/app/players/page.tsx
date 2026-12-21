@@ -93,10 +93,7 @@ export default function PlayersPage() {
             {loadingRoster ? (
                 <p className="text-[#8B93A6]">Loading roster...</p>
             ) : (
-                <div
-                    className="grid grid-rows-2 grid-flow-col gap-4 pb-2"
-                    style={{ gridAutoColumns: 'minmax(160px, 1fr)' }}
-                >
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4">
 
                     {roster.map((p) => (
                         <button

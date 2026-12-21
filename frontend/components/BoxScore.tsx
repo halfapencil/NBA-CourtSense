@@ -7,6 +7,8 @@ type PlayerRow = {
     min: number | null
     pts: number | null
     reb: number | null
+    oreb: number | null
+    dreb: number | null
     ast: number | null
     stl: number | null
     blk: number | null
@@ -36,7 +38,7 @@ function TeamTable({ team, players }: { team: string; players: PlayerRow[] }) {
     const pct = (made: number, att: number) => (att ? `${((made / att) * 100).toFixed(1)}%` : '-')
 
     const t = {
-        pts: sum('pts'), reb: sum('reb'), ast: sum('ast'),
+        pts: sum('pts'), reb: sum('reb'), dreb: sum('dreb'), oreb: sum('oreb'), ast: sum('ast'),
         stl: sum('stl'), blk: sum('blk'), tov: sum('tov'),
         fgm: sum('fgm'), fga: sum('fga'), fg3m: sum('fg3m'), fg3a: sum('fg3a'),
         ftm: sum('ftm'), fta: sum('fta'),
@@ -45,17 +47,19 @@ function TeamTable({ team, players }: { team: string; players: PlayerRow[] }) {
         <div className="bg-[#1A1F2B] border border-[#2A3040] rounded-lg p-4">
             <h2 className="text-base font-medium mb-3">{team}</h2>
             <div className="overflow-x-auto">
-                <table className="w-full min-w-[42em] border-collapse table-fixed whitespace-nowrap
-                    text-sm xl:text-[13px] min-[1600px]:text-sm min-[1920px]:text-base min-[2400px]:text-lg">
+                <table className="w-full min-w-[54em] border-collapse table-fixed whitespace-nowrap
+    text-sm xl:text-[13px] min-[1600px]:text-sm min-[1920px]:text-base min-[2400px]:text-lg">
                     <colgroup>
                         <col className="w-auto" />
                         <col className="w-[3em]" />
-                        <col className="w-[2.5em]" />
-                        <col className="w-[2.5em]" />
-                        <col className="w-[2.5em]" />
-                        <col className="w-[2.5em]" />
-                        <col className="w-[2.5em]" />
-                        <col className="w-[2.5em]" />
+                        <col className="w-[3em]" />
+                        <col className="w-[3em]" />
+                        <col className="w-[3.5em]" />
+                        <col className="w-[3.5em]" />
+                        <col className="w-[3em]" />
+                        <col className="w-[3em]" />
+                        <col className="w-[3em]" />
+                        <col className="w-[3em]" />
                         <col className="w-[3.75em]" />
                         <col className="w-[3.75em]" />
                         <col className="w-[3.75em]" />
@@ -67,6 +71,8 @@ function TeamTable({ team, players }: { team: string; players: PlayerRow[] }) {
                             <th className="px-[0.35em] font-medium">MIN</th>
                             <th className="px-[0.35em] font-medium">PTS</th>
                             <th className="px-[0.35em] font-medium">REB</th>
+                            <th className="px-[0.35em] font-medium">OREB</th>
+                            <th className="px-[0.35em] font-medium">DREB</th>
                             <th className="px-[0.35em] font-medium">AST</th>
                             <th className="px-[0.35em] font-medium">STL</th>
                             <th className="px-[0.35em] font-medium">BLK</th>
@@ -87,6 +93,8 @@ function TeamTable({ team, players }: { team: string; players: PlayerRow[] }) {
                                 <td className="px-[0.35em]">{p.min?.toFixed(1)}</td>
                                 <td className="px-[0.35em]">{p.pts}</td>
                                 <td className="px-[0.35em]">{p.reb}</td>
+                                <td className="px-[0.35em]">{p.oreb}</td>
+                                <td className="px-[0.35em]">{p.dreb}</td>
                                 <td className="px-[0.35em]">{p.ast}</td>
                                 <td className="px-[0.35em]">{p.stl}</td>
                                 <td className="px-[0.35em]">{p.blk}</td>
@@ -107,6 +115,8 @@ function TeamTable({ team, players }: { team: string; players: PlayerRow[] }) {
                                 <td className="px-[0.35em]"></td>
                                 <td className="px-[0.35em]">{t.pts}</td>
                                 <td className="px-[0.35em]">{t.reb}</td>
+                                <td className="px-[0.35em]">{t.oreb}</td>
+                                <td className="px-[0.35em]">{t.dreb}</td>
                                 <td className="px-[0.35em]">{t.ast}</td>
                                 <td className="px-[0.35em]">{t.stl}</td>
                                 <td className="px-[0.35em]">{t.blk}</td>
@@ -117,7 +127,7 @@ function TeamTable({ team, players }: { team: string; players: PlayerRow[] }) {
                                 <td className="px-[0.35em]"></td>
                             </tr>
                             <tr className="text-xs text-[#8B93A6]">
-                                <td colSpan={8} className="pb-1">Shooting</td>
+                                <td colSpan={10} className="pb-1">Shooting</td>
                                 <td className="px-[0.35em] pb-1">{pct(t.fgm, t.fga)}</td>
                                 <td className="px-[0.35em] pb-1">{pct(t.fg3m, t.fg3a)}</td>
                                 <td className="px-[0.35em] pb-1">{pct(t.ftm, t.fta)}</td>
