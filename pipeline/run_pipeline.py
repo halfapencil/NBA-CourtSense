@@ -49,7 +49,7 @@ def update_completed_games(season: str = "2026-27"):
     write_games(games)
 
 
-def run(date: str | None = None, refresh_players: bool = False):
+def run(date: str | None = None, refresh_players: bool = True):
     target_date = date or datetime.today().strftime("%Y-%m-%d")
 
     print(f"Pipeline for {target_date}")

@@ -48,10 +48,9 @@ function HeadToHeadContent() {
     const record = (t: TeamSplits | null) => t ? `${t.season.wins}-${t.season.losses}` : undefined
     const awayName = TEAM_NAMES[awayTeam] ?? awayTeam
     const homeName = TEAM_NAMES[homeTeam] ?? homeTeam
-
     return (
-        <main className="min-h-screen p-4">
-            <div className="mx-auto max-w-6xl space-y-4">
+        <main className="min-h-screen">
+            <div className="w-full space-y-4 p-4 pb-0">
                 <nav className="text-sm text-slate-400">
                     <Link href="/">Overview</Link> / {awayTeam} @ {homeTeam}
                 </nav>
@@ -59,6 +58,9 @@ function HeadToHeadContent() {
                     away={{ code: awayTeam, name: awayName, record: record(away) }}
                     home={{ code: homeTeam, name: homeName, record: record(home) }}
                 />
+            </div>
+
+            <div className="mx-auto max-w-6xl space-y-4 p-4">
                 {injuries ? (
                     <InjuryReport
                         away={{ name: awayName, players: injuries.away }}

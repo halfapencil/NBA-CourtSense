@@ -9,7 +9,7 @@ load_dotenv(Path(__file__).parent.parent / ".env")
 DATABASE_URL = os.environ["DATABASE_URL"]
 _engine = None
 
-PLAYER_COLS = ["player_id", "player_name", "current_team"]
+PLAYER_COLS = ["player_id", "player_name", "current_team", "jersey_number"]
 PLAYER_GAME_COLS = [
     "game_id",
     "player_id",
@@ -141,7 +141,7 @@ def update_prediction_outcome():
     print("Updated predictions for completed games")
 
 
-#given dataframe of players, insert players into database.
+# given dataframe of players, insert players into database.
 def write_players(player_df: pd.DataFrame):
     engine = get_engine()
 
@@ -162,21 +162,24 @@ def write_players(player_df: pd.DataFrame):
 
     print(f"Wrote {len(df)} players to database")
 
+
 def write_injuries(injuries_df: pd.DataFrame):
     # A failed or empty fetch shouldn't wipe the current report
     if injuries_df is None or injuries_df.empty:
         print("No injury data, keeping the existing report")
         return
 
-    df = injuries_df.rename(columns={
-        "Game Date": "game_date",
-        "Game Time": "game_time",
-        "Matchup": "matchup",
-        "Team": "team",
-        "Player Name": "player_name",
-        "Current Status": "current_status",
-        "Reason": "reason",
-    })
+    df = injuries_df.rename(
+        columns={
+            "Game Date": "game_date",
+            "Game Time": "game_time",
+            "Matchup": "matchup",
+            "Team": "team",
+            "Player Name": "player_name",
+            "Current Status": "current_status",
+            "Reason": "reason",
+        }
+    )
 
     # Drops "NOT YET SUBMITTED" rows, which have no player
     df = df.dropna(subset=["player_name"])
