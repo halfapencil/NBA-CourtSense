@@ -22,69 +22,42 @@ function seasonPlayerGames(columns: string, season: string) {
     const { start, end } = seasonDateRange(season)
     return supabase
         .from('player_games')
-        .select(`${columns}, games!inner(game_date)`)
+        .select(`${columns}, games!inner(game_date, home_team, away_team)`)
         .gte('games.game_date', start)
         .lte('games.game_date', end)
 }
 export async function getPlayerGameLog(playerId: number, season: string): Promise<PlayerGame[]> {
-    // 1. This player's rows. Skip DNPs (adjust if your `comment` / `min` formats differ)
-    const { data: rows, error } = await supabase
-        .from('player_games')
-        .select('game_id, team, pts, reb, ast, stl, blk, tov, pf, fgm, fga, fg3m, fg3a, ftm, fta, plus_minus, min, comment')
+    const { data, error } = await seasonPlayerGames(
+        'game_id, team, pts, reb, ast, stl, blk, tov, pf, fgm, fga, fg3m, fg3a, ftm, fta, plus_minus, min',
+        season
+    )
         .eq('player_id', playerId)
+        .gt('min', 0)
 
-    if (error || !rows?.length) return []
+    if (error) console.error('getPlayerGameLog', error)
+    if (error || !data) return []
 
-    // 2. Dates (and teams, for the opponent) for those games, limited to the season
-    const { data: games } = await supabase
-        .from('games')
-        .select('game_id, game_date, home_team, away_team')   // <- match your column names
-        .in('game_id', rows.map((r) => r.game_id))
-        .gte('game_date', seasonStart(season))
-        .lt('game_date', seasonEnd(season))
-        .order('game_date', { ascending: true })
-
-    if (!games?.length) return []
-
-    const byId = new Map(rows.map((r) => [r.game_id, r]))
-
-    return games
-        .map((g) => {
-            const r = byId.get(g.game_id)!
-            const minutes = parseMinutes(r.min)
-            return {
-                ...r,
-                min: minutes,
-                game_date: g.game_date,
-                opponent: r.team === g.home_team ? g.away_team : g.home_team,
-            } as PlayerGame
-        })
-        .filter((g) => g.min > 0)   // drops DNPs
+    return (data as any[])
+        .map(({ games, team, ...stats }) => ({
+            ...stats,
+            game_date: games.game_date,
+            opponent: team === games.home_team ? games.away_team : games.home_team,
+        }) as PlayerGame)
+        .sort((a, b) => a.game_date.localeCompare(b.game_date))
 }
-
-// "2025-26" -> Oct 1 2025 .. Sep 30 2026 (covers regular season, playoffs, finals)
-function seasonStart(season: string) { return `${season.slice(0, 4)}-10-01` }
-function seasonEnd(season: string) { return `${Number(season.slice(0, 4)) + 1}-10-01` }
-
-// min might be a number, "34", or "34:12"
-function parseMinutes(m: unknown): number {
-    if (typeof m === 'number') return m
-    if (typeof m === 'string') return parseFloat(m.split(':')[0]) || 0
-    return 0
-}
-
 export async function getTeamRoster(team: string, season: string): Promise<RosterPlayer[]> {
     try {
         // A team-season has over 1000 player rows, so this must be paged.
         // (player_id, game_id) is unique, which keeps page boundaries stable.
-        const rows = await fetchAll((from, to) =>
+        const [rows, error] = await fetchAll((from, to) =>
             seasonPlayerGames('player_id, player_name', season)
                 .eq('team', team)
                 .order('player_id', { ascending: true })
                 .order('game_id', { ascending: true })
                 .range(from, to)
         )
-
+        if (error) console.error('getTeamRoster', error)
+        if (error || !rows) return []
         const names = new Map<number, string>()
         for (const r of rows) {
             if (r.player_name && !names.has(r.player_id)) {
@@ -115,23 +88,9 @@ export async function getTeamRoster(team: string, season: string): Promise<Roste
     }
 }
 
-// ───────────────────────── Statistics ─────────────────────────
-
-function stddev(values: number[], mean: number): number {
-    if (values.length < 2) return 0
-    const variance = values.reduce((sum, v) => sum + (v - mean) ** 2, 0) / (values.length - 1)
-    return Math.sqrt(variance)
-}
-
-function meanStd(values: number[]) {
-    const mean = values.reduce((a, b) => a + b, 0) / values.length
-    return { mean, std: stddev(values, mean) }
-}
-
-const CORE_STATS = ['pts', 'reb', 'ast'] as const
-
+// Compute players averages, standard deviations, p+r+a, 
 export async function getPlayerSeasonStats(playerId: number, season: string, threshold = 1.5) {
-    const { data, error } = await seasonPlayerGames(STAT_COLS.join(', '), season)
+    const { data, error } = await seasonPlayerGames([...STAT_COLS, 'min'].join(', '), season)
         .eq('player_id', playerId)
         .gt('min', 0)
 
@@ -148,6 +107,9 @@ export async function getPlayerSeasonStats(playerId: number, season: string, thr
         averages[col] = mean
         stddevs[col] = std
     }
+    const minStats = meanStd(rows.map((r) => r.min ?? 0))
+    averages.min = minStats.mean
+    stddevs.min = minStats.std
 
     const pra = rows.map((r) => (r.pts ?? 0) + (r.reb ?? 0) + (r.ast ?? 0))
     const { mean: praMean, std: praStd } = meanStd(pra)
@@ -166,3 +128,18 @@ export async function getPlayerSeasonStats(playerId: number, season: string, thr
 
     return { playerId, gamesPlayed: n, averages, stddevs, praMean, praStd, exceptionalGames, poorGames, highPraGames }
 }
+// ───────────────────────── Statistics ─────────────────────────
+
+function stddev(values: number[], mean: number): number {
+    if (values.length < 2) return 0
+    const variance = values.reduce((sum, v) => sum + (v - mean) ** 2, 0) / (values.length - 1)
+    return Math.sqrt(variance)
+}
+
+function meanStd(values: number[]) {
+    const mean = values.reduce((a, b) => a + b, 0) / values.length
+    return { mean, std: stddev(values, mean) }
+}
+
+const CORE_STATS = ['pts', 'reb', 'ast'] as const
+

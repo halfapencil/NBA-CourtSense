@@ -133,9 +133,9 @@ export default function PlayersPage() {
                         </div>
 
                         <div className="bg-[#1A1F2B] border border-[#2A3040] rounded-lg p-6">
-                            <h3 className="text-xs text-[#8B93A6] uppercase tracking-wide mb-3">Average</h3>
-                            <div className="grid grid-cols-5 gap-x-2 gap-y-3 text-center">
-                                {['pts', 'reb', 'ast', 'stl', 'blk'].map((c) => (
+                            <h3 className="text-s text-[#8B93A6] uppercase tracking-wide mb-3">Average</h3>
+                            <div className="grid grid-cols-4 gap-x-2 gap-y-3 text-center">
+                                {['min', 'pts', 'reb', 'ast', 'stl', 'blk', 'oreb', 'dreb'].map((c) => (
                                     <div key={c}>
                                         <div className="text-xs text-[#8B93A6] uppercase">{c}</div>
                                         <div className="text-lg font-semibold mt-0.5">{playerStats.averages[c].toFixed(1)}</div>
@@ -145,36 +145,36 @@ export default function PlayersPage() {
                         </div>
 
                         <div className="bg-[#1A1F2B] border border-[#2A3040] rounded-lg p-6">
-                            <h3 className="text-xs text-[#8B93A6] uppercase tracking-wide mb-3">Shooting</h3>
+                            <h3 className="text-m text-[#8B93A6] uppercase tracking-wide mb-3">Shooting</h3>
                             <div className="grid grid-cols-3 gap-2 text-center">
                                 <div>
-                                    <div className="text-xs text-[#8B93A6]">FG</div>
-                                    <div className="text-sm font-medium">
+                                    <div className="text-m text-[#8B93A6]">FG</div>
+                                    <div className="text-m font-medium">
                                         {playerStats.averages.fgm.toFixed(1)}-{playerStats.averages.fga.toFixed(1)}
                                     </div>
-                                    <div className="text-xs text-[#5FA777] mt-0.5">
+                                    <div className="text-m text-[#5FA777] mt-0.5">
                                         {playerStats.averages.fga > 0
                                             ? ((playerStats.averages.fgm / playerStats.averages.fga) * 100).toFixed(1) + '%'
                                             : '—'}
                                     </div>
                                 </div>
                                 <div>
-                                    <div className="text-xs text-[#8B93A6]">3PT</div>
+                                    <div className="text-m text-[#8B93A6]">3PT</div>
                                     <div className="text-sm font-medium">
                                         {playerStats.averages.fg3m.toFixed(1)}-{playerStats.averages.fg3a.toFixed(1)}
                                     </div>
-                                    <div className="text-xs text-[#5FA777] mt-0.5">
+                                    <div className="text-m text-[#5FA777] mt-0.5">
                                         {playerStats.averages.fg3a > 0
                                             ? ((playerStats.averages.fg3m / playerStats.averages.fg3a) * 100).toFixed(1) + '%'
                                             : '—'}
                                     </div>
                                 </div>
                                 <div>
-                                    <div className="text-xs text-[#8B93A6]">FT</div>
+                                    <div className="text-m text-[#8B93A6]">FT</div>
                                     <div className="text-sm font-medium">
                                         {playerStats.averages.ftm.toFixed(1)}-{playerStats.averages.fta.toFixed(1)}
                                     </div>
-                                    <div className="text-xs text-[#5FA777] mt-0.5">
+                                    <div className="text-m text-[#5FA777] mt-0.5">
                                         {playerStats.averages.fta > 0
                                             ? ((playerStats.averages.ftm / playerStats.averages.fta) * 100).toFixed(1) + '%'
                                             : '—'}
@@ -184,7 +184,7 @@ export default function PlayersPage() {
                         </div>
 
                         <div className="bg-[#1A1F2B] border border-[#2A3040] rounded-lg p-6">
-                            <h3 className="text-xs text-[#8B93A6] uppercase tracking-wide mb-3">Discipline</h3>
+                            <h3 className="text-s text-[#8B93A6] uppercase tracking-wide mb-3">Discipline</h3>
                             <div className="grid grid-cols-2 gap-2 text-center">
                                 <div>
                                     <div className="text-xs text-[#8B93A6]">TOV</div>
@@ -199,7 +199,7 @@ export default function PlayersPage() {
                     </div>
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                         <div className="bg-[#1A1F2B] border border-[#2A3040] rounded-lg p-6">
-                            <h3 className="text-xs text-[#8B93A6] uppercase tracking-wide mb-3">Consistency</h3>
+                            <h3 className="text-s text-[#8B93A6] uppercase tracking-wide mb-3">Consistency</h3>
                             <div className="grid grid-cols-3 gap-4 text-center">
                                 {['pts', 'reb', 'ast'].map((c) => (
                                     <div key={c}>

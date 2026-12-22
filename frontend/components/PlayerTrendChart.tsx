@@ -15,6 +15,7 @@ const STAT_OPTIONS = [
     { key: 'tov', label: 'Turnovers' },
     { key: 'fg3m', label: '3PT Made' },
     { key: 'pra', label: 'P+R+A' },
+    { key: 'min', label: 'Minutes' },
     { key: 'plus_minus', label: '+/-' },
 ] as const
 
@@ -77,7 +78,7 @@ export function PlayerTrendChart({ games, color = '#5FA777' }: { games: PlayerGa
 
             <div className="h-72">
                 <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={data} margin={{ top: 8, right: 16, bottom: 8, left: 28 }}>                        <CartesianGrid stroke="#2A3040" strokeDasharray="3 3" />
+                    <LineChart data={data} margin={{ top: 8, right: 16, bottom: 8, left: 20 }}>                        <CartesianGrid stroke="#2A3040" strokeDasharray="3 3" />
                         <XAxis dataKey="game" stroke="#8B93A6" tick={{ fontSize: 12 }} label="Games" />
                         <YAxis
                             stroke="#8B93A6"
