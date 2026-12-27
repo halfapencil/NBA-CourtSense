@@ -29,25 +29,13 @@ export default function PlayersPage() {
     }, [team])
 
     useEffect(() => {
-        let cancelled = false
         setLoadingRoster(true)
         setPlayerId(null)
         setPlayerStats(null)
-
-        getTeamRoster(team, season)
-            .then((r) => {
-                console.log('roster', team, season, r)
-                if (!cancelled) setRoster(r)
-            })
-            .catch((err) => {
-                console.error('roster failed', team, season, err)
-                if (!cancelled) setRoster([])
-            })
-            .finally(() => {
-                if (!cancelled) setLoadingRoster(false)
-            })
-
-        return () => { cancelled = true }
+        getTeamRoster(team, season).then((r) => {
+            setRoster(r)
+            setLoadingRoster(false)
+        })
     }, [team, season])
 
     useEffect(() => {
