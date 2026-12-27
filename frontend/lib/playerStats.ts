@@ -49,15 +49,16 @@ export async function getTeamRoster(team: string, season: string): Promise<Roste
     try {
         // A team-season has over 1000 player rows, so this must be paged.
         // (player_id, game_id) is unique, which keeps page boundaries stable.
-        const [rows, error] = await fetchAll((from, to) =>
+        const rows = await fetchAll((from, to) =>
             seasonPlayerGames('player_id, player_name', season)
                 .eq('team', team)
                 .order('player_id', { ascending: true })
                 .order('game_id', { ascending: true })
                 .range(from, to)
         )
-        if (error) console.error('getTeamRoster', error)
-        if (error || !rows) return []
+
+        if (!rows || rows.length === 0) return []
+
         const names = new Map<number, string>()
         for (const r of rows) {
             if (r.player_name && !names.has(r.player_id)) {

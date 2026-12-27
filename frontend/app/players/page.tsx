@@ -29,13 +29,25 @@ export default function PlayersPage() {
     }, [team])
 
     useEffect(() => {
+        let cancelled = false
         setLoadingRoster(true)
         setPlayerId(null)
         setPlayerStats(null)
-        getTeamRoster(team, season).then((r) => {
-            setRoster(r)
-            setLoadingRoster(false)
-        })
+
+        getTeamRoster(team, season)
+            .then((r) => {
+                console.log('roster', team, season, r)
+                if (!cancelled) setRoster(r)
+            })
+            .catch((err) => {
+                console.error('roster failed', team, season, err)
+                if (!cancelled) setRoster([])
+            })
+            .finally(() => {
+                if (!cancelled) setLoadingRoster(false)
+            })
+
+        return () => { cancelled = true }
     }, [team, season])
 
     useEffect(() => {
@@ -64,7 +76,6 @@ export default function PlayersPage() {
     const colors =
         TEAMS_JERSEYS_COLOR.find((t) => t.abbreviation === team) ??
         { primary: '#1A1F2B', secondary: '#FFFFFF' }
-    console.log(gameLog)
     return (
         <div className="px-6 py-8 space-y-6">
             <h1 className="text-2xl font-semibold">Players</h1>
