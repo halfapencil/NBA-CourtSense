@@ -8,7 +8,7 @@ import MatchupHeader from "@/components/head-to-head-components/MatchupHeader"
 import TeamComparison from "@/components/head-to-head-components/TeamComparison"
 import InjuryReport from "@/components/head-to-head-components/InjuryReport"
 import RecentForm from "@/components/head-to-head-components/RecentForm"
-
+import { PlayersToWatch } from "@/components/PlayersToWatch"
 const SEASON = "2026-27" // must be a format seasonDateRange can read
 
 type Data = {
@@ -62,11 +62,13 @@ function HeadToHeadContent() {
 
             <div className="mx-auto max-w-6xl space-y-4 p-4">
                 {injuries ? (
-                    <InjuryReport
-                        away={{ name: awayName, players: injuries.away }}
-                        home={{ name: homeName, players: injuries.home }}
-                        updatedAt={injuries.updatedAt}
-                    />
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <InjuryReport
+                            away={{ name: awayName, players: injuries.away }}
+                            home={{ name: homeName, players: injuries.home }}
+                            updatedAt={injuries.updatedAt} />
+
+                    </div>
                 ) : <p>Injury report unavailable.</p>}
                 {away && home ? (
                     <div className="grid items-start gap-4 lg:grid-cols-[3fr_2fr]">

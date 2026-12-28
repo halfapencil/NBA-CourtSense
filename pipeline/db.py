@@ -4,6 +4,9 @@ from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
 import pandas as pd
 from .constants import BASE_STAT_COLS
+import json
+import math
+import numpy as np
 
 load_dotenv(Path(__file__).parent.parent / ".env")
 DATABASE_URL = os.environ["DATABASE_URL"]
@@ -189,3 +192,109 @@ def write_injuries(injuries_df: pd.DataFrame):
         conn.execute(text("TRUNCATE TABLE injuries RESTART IDENTITY"))
         df.to_sql("injuries", conn, if_exists="append", index=False)
     print("Completed")
+
+
+def read_player_games_for_payload() -> pd.DataFrame:
+    """Player game logs with the game date and the player's current team."""
+    engine = get_engine()
+    return pd.read_sql(
+        """
+        SELECT pg.game_id, pg.player_id, pg.player_name, pg.team, pg.position,
+               pg.min, pg.pts, pg.reb, pg.ast, pg.fga,
+               g.game_date AS date,
+               p.current_team
+        FROM player_games pg
+        JOIN games g   ON g.game_id = pg.game_id
+        JOIN players p ON p.player_id = pg.player_id
+        WHERE pg.min IS NOT NULL AND pg.min > 0
+        """,
+        engine,
+        parse_dates=["date"],
+    )
+
+
+def read_team_games_for_payload() -> pd.DataFrame:
+    """One row per team per game, with the game date, for recency and games_missed."""
+    engine = get_engine()
+    away = pd.read_sql(
+        "SELECT game_id, game_date AS date, away_team AS team FROM games",
+        engine,
+        parse_dates=["date"],
+    )
+    home = pd.read_sql(
+        "SELECT game_id, game_date AS date, home_team AS team FROM games",
+        engine,
+        parse_dates=["date"],
+    )
+    return pd.concat([away, home], ignore_index=True)
+
+
+def read_injuries_for_payload() -> list[dict]:
+    """Current injury report rows, matched to players in build_payload."""
+    engine = get_engine()
+    df = pd.read_sql(
+        "SELECT player_name, team, current_status, reason FROM injuries",
+        engine,
+    )
+    return df.to_dict(orient="records")
+
+
+def read_todays_matchups(game_date) -> list[dict]:
+    engine = get_engine()
+    with engine.connect() as conn:
+        rows = (
+            conn.execute(
+                text("""
+                SELECT id, game_date AS date, away_team, home_team
+                FROM predictions
+                WHERE game_date = :d
+            """),
+                {"d": game_date},
+            )
+            .mappings()
+            .all()
+        )
+    return [dict(r) for r in rows]
+
+
+def write_matchup_report(game: dict, payload: dict, report: dict, model: str) -> None:
+    engine = get_engine()
+    with engine.begin() as conn:
+        conn.execute(
+            text("""
+                INSERT INTO matchup_reports
+                    (game_id, game_date, away_team, home_team, model_name, payload, report)
+                VALUES (:game_id, :game_date, :away_team, :home_team,
+                        :model, CAST(:payload AS jsonb), CAST(:report AS jsonb))
+                ON CONFLICT (game_id) DO UPDATE SET
+                    game_date    = EXCLUDED.game_date,
+                    away_team    = EXCLUDED.away_team,
+                    home_team    = EXCLUDED.home_team,
+                    model_name   = EXCLUDED.model_name,
+                    payload      = EXCLUDED.payload,
+                    report       = EXCLUDED.report,
+                    generated_at = now()
+            """),
+            {
+                "game_id": game["id"],
+                "game_date": game["date"],
+                "away_team": game["away_team"],
+                "home_team": game["home_team"],
+                "model": model,
+                "payload": json.dumps(_json_safe(payload), allow_nan=False),
+                "report": json.dumps(_json_safe(report), allow_nan=False),
+            },
+        )
+    print(f"Saved report for {game['away_team']} @ {game['home_team']}")
+
+
+def _json_safe(obj):
+    if isinstance(obj, dict):
+        return {k: _json_safe(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_json_safe(v) for v in obj]
+    if isinstance(obj, (np.integer,)):
+        return int(obj)
+    if isinstance(obj, (np.floating, float)):
+        return None if (math.isnan(obj) or math.isinf(obj)) else float(obj)
+    return obj
