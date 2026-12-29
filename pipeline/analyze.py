@@ -81,10 +81,13 @@ def validate(report: dict, payload: dict) -> dict:
         for t in payload["teams"].values()
         for p in t["players"]
     }
+
     for section in SECTIONS:
         report[section] = [
             n
             for n in report.get(section, [])
             if known.get(n.get("player_id")) == n.get("player_name")
         ]
+        # one note per player in each section
+        report[section] = list({n["player_id"]: n for n in report[section]}.values())
     return report

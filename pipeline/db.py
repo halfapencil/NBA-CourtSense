@@ -298,3 +298,36 @@ def _json_safe(obj):
     if isinstance(obj, (np.floating, float)):
         return None if (math.isnan(obj) or math.isinf(obj)) else float(obj)
     return obj
+
+
+def write_team_rankings(rankings_df: pd.DataFrame):
+    engine = get_engine()
+    print(rankings_df)
+    cols = [
+        "team_id",
+        "team_name",
+        "season",
+        "off_rating",
+        "def_rating",
+        "net_rating",
+        "pace",
+        "ppg",
+        "off_rank",
+        "def_rank",
+    ]
+    df = rankings_df[cols]
+    df.to_sql("team_rankings_staging", engine, if_exists="replace", index=False)
+
+    col_list = ", ".join(cols)
+    update_cols = [c for c in cols if c != "team_id"]
+    set_clause = ", ".join(f"{c} = EXCLUDED.{c}" for c in update_cols)
+
+    with engine.begin() as conn:
+        conn.execute(text(f"""
+            INSERT INTO team_rankings ({col_list})
+            SELECT {col_list} FROM team_rankings_staging
+            ON CONFLICT (team_id) DO UPDATE SET {set_clause}, updated_at = now()
+        """))
+        conn.execute(text("DROP TABLE team_rankings_staging"))
+
+    print(f"Wrote {len(df)} team rankings to database")

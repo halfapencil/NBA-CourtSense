@@ -5,12 +5,12 @@ from nba_api.stats.endpoints import (
     commonallplayers,
     scheduleleaguev2,
     commonteamroster,
+    leaguedashteamstats
 )
 from nba_api.stats.static import teams
 from pathlib import Path
 import pandas as pd
 import time
-
 RAW_DATA_DIR = Path(__file__).parent.parent / "data" / "raw"
 PLAYER_COLS = ["player_id", "player_name", "current_team"]
 PLAYER_BOX_SCORE_RENAME = {
@@ -46,6 +46,30 @@ SCHEDULE_COLS = {
     "arenaCity": "arena_city",
 }
 
+
+
+def fetch_team_ratings(season: str = "2026-27"):
+    adv = leaguedashteamstats.LeagueDashTeamStats(
+        season=season,
+        measure_type_detailed_defense="Advanced",
+        per_mode_detailed="PerGame",
+        timeout=60,
+    ).get_data_frames()[0]
+
+    time.sleep(1)  # stats.nba.com rate-limits aggressively
+
+    base = leaguedashteamstats.LeagueDashTeamStats(
+        season=season,
+        measure_type_detailed_defense="Base",
+        per_mode_detailed="PerGame",
+        timeout=60,
+    ).get_data_frames()[0]
+
+    df = adv[["TEAM_ID", "TEAM_NAME", "OFF_RATING", "DEF_RATING", "NET_RATING", "PACE"]]
+    df = df.merge(base[["TEAM_ID", "PTS"]], on="TEAM_ID")
+    df["off_rank"] = df["OFF_RATING"].rank(ascending=False, method="min").astype(int)
+    df["def_rank"] = df["DEF_RATING"].rank(ascending=True, method="min").astype(int)  # lower is better
+    return df
 
 def fetch_schedule(season: str) -> pd.DataFrame:
     # Fetch scheduled start times (and venue) for every game in a season
